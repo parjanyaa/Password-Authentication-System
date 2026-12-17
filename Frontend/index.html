@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Auth App</title>
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+
+<body>
+
+<div class="main">
+
+  <!-- Signup -->
+  <div class="card">
+    <h2>Signup</h2>
+    <input id="signupEmail" placeholder="Email" />
+    <input id="signupPassword" type="password" placeholder="Password" />
+    <button onclick="signup()">Signup</button>
+  </div>
+
+  <!-- Login -->
+  <div class="card">
+    <h2>Login</h2>
+    <input id="loginEmail" placeholder="Email" />
+    <input id="loginPassword" type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+  </div>
+
+</div>
+
+<!-- Profile  -->
+<div class="profile-container">
+  <div id="profileSection" class="profile-card hidden">
+    <h2>Profile</h2>
+    <p id="profileEmail"></p>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<p id="message"></p>
+
+<script>
+
+const BASE_URL = "http://localhost:3000";
+
+function showMessage(msg) {
+  document.getElementById("message").innerText = msg;
+}
+
+// Signup
+async function signup() {
+  const email = document.getElementById("signupEmail").value;
+  const password = document.getElementById("signupPassword").value;
+
+  const res = await fetch(`${BASE_URL}/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+  showMessage(data.message);
+}
+
+// Login
+async function login() {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  const res = await fetch(`${BASE_URL}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+
+  if (data.token) {
+    localStorage.setItem("token", data.token);
+    showMessage("Login successful");
+    getProfile();
+  } else {
+    showMessage(data.message);
+  }
+}
+
+//  Profile
+async function getProfile() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch(`${BASE_URL}/profile`, {
+    headers: { "Authorization": token }
+  });
+
+  const data = await res.json();
+
+  if (data.email) {
+    document.getElementById("profileSection").classList.remove("hidden");
+    document.getElementById("profileEmail").innerText = "Logged in as: " + data.email;
+  }
+}
+
+// Logout
+function logout() {
+  localStorage.removeItem("token");
+  document.getElementById("profileSection").classList.add("hidden");
+  showMessage("Logged out");
+}
+
+</script>
+
+</body>
+</html>
