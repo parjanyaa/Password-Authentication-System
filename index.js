@@ -16,7 +16,7 @@ const User = require("./User");
 const authMiddleware = require("./auth");
 
 /* MongoDB Connection */
-mongoose.connect("mongodb+srv://admin:pass@auth-project.9kjjdzl.mongodb.net/?appName=auth-project")
+mongoose.connect("YOUR_MONGODB_CONNECTION_STRING")
 .then(() => console.log("MongoDB connected"))
 .catch((err) => console.log(err));
 
